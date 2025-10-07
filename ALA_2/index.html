@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+
+    <title>MalwareSim - Cybersecurity Educational Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0A0E27;
+            --bg-secondary: #141B3D;
+            --accent-cyan: #00F5FF;
+            --accent-magenta: #FF00FF;
+            --accent-yellow: #FFD700;
+            --text-primary: #E0E7FF;
+            --text-secondary: #94A3B8;
+            --virus-color: #FF006E;
+            --worm-color: #FB5607;
+            --trojan-color: #00F5FF;
+            --success: #06FFA5;
+        }
+
+        body.light-theme {
+            --bg-primary: #F0F4F8;
+            --bg-secondary: #FFFFFF;
+            --accent-cyan: #0EA5E9;
+            --accent-magenta: #A855F7;
+            --accent-yellow: #F59E0B;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --virus-color: #EF4444;
+            --worm-color: #F59E0B;
+            --trojan-color: #3B82F6;
+            --success: #10B981;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Animated Background */
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body.light-theme .cyber-grid {
+            background: 
+                linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+            animation: headerGlow 3s ease-in-out infinite;
+        }
+
+        body.light-theme header {
+            background: rgba(255, 255, 255, 0.98);
+            border-bottom: 2px solid var(--accent-cyan);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes headerGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 245, 255, 0.3); }
+            50% { box-shadow: 0 0 50px rgba(0, 245, 255, 0.5); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 20px var(--accent-cyan);
+            animation: logoGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { text-shadow: 0 0 20px var(--accent-cyan); }
+            50% { text-shadow: 0 0 40px var(--accent-cyan), 0 0 60px var(--accent-cyan); }
+        }
+
+        .shield-icon {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 0 10px var(--accent-cyan));
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        nav ul {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            position: relative;
+            padding: 0.5rem 1rem;
+            border: 2px solid transparent;
+            border-radius: 8px;
+        }
+
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            border-radius: 8px;
+            transition: width 0.3s;
+            z-index: -1;
+        }
+
+        nav a:hover {
+            color: var(--bg-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        nav a:hover::before {
+            width: 100%;
+        }
+
+        .theme-toggle {
+            background: var(--accent-cyan);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            color: var(--bg-primary);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px var(--accent-cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px var(--accent-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10rem 5% 6rem;
+            position: relative;
+            z-index: 1;
+            gap: 4rem;
+        }
+
+        .hero-content {
+            max-width: 650px;
+            animation: slideInLeft 1s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px var(--accent-cyan);
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .cta-button {
+            padding: 1.2rem 3rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 0 40px var(--accent-cyan);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 60px var(--accent-cyan), 0 0 80px var(--accent-magenta);
+        }
+
+        .hero-visual {
+            position: relative;
+            width: 600px;
+            height: 600px;
+        }
+
+        #heroCanvas {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 30px var(--accent-cyan));
+        }
+
+        /* Simulation Section */
+        .simulation {
+            padding: 6rem 5%;
+            background: var(--bg-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 4rem;
+        }
+
+        .sim-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            background: var(--bg-primary);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.3);
+            animation: slideInLeft 1s ease-out;
+        }
+
+        .control-group {
+            margin-bottom: 2rem;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 1rem;
+            font-weight: 200;
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .malware-select {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .malware-option {
+            padding: 1.2rem;
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0, 245, 255, 0.05);
+        }
+
+        .malware-option:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 245, 255, 0.15);
+            transform: translateX(10px);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        .malware-option.selected {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 245, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.5);
+            transform: translateX(10px);
+        }
+
+        .color-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            box-shadow: 0 0 20px currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .virus-color { background: var(--virus-color); color: var(--virus-color); }
+        .worm-color { background: var(--worm-color); color: var(--worm-color); }
+        .trojan-color { background: var(--trojan-color); color: var(--trojan-color); }
+
+        input[type="range"] {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: rgba(0, 245, 255, 0.2);
+            outline: none;
+            border: 1px solid var(--accent-cyan);
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--accent-cyan);
+            transition: all 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 30px var(--accent-cyan);
+        }
+
+        .slider-value {
+            text-align: right;
+            color: var(--accent-magenta);
+            font-weight: 700;
+            margin-top: 0.8rem;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .sim-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .sim-button {
+            padding: 1.2rem;
+            border: 2px solid;
+            border-radius: 15px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sim-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .sim-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .start-btn {
+            background: transparent;
+            color: var(--success);
+            border-color: var(--success);
+        }
+
+        .start-btn:hover {
+            background: var(--success);
+            color: var(--bg-primary);
+            box-shadow: 0 0 40px var(--success);
+        }
+
+        .pause-btn {
+            background: transparent;
+            color: var(--worm-color);
+            border-color: var(--worm-color);
+        }
+
+        .pause-btn:hover {
+            background: var(--worm-color);
+            color: var(--bg-primary);
+            box-shadow: 0 0 40px var(--worm-color);
+        }
+
+        .reset-btn {
+            background: transparent;
+            color: var(--virus-color);
+            border-color: var(--virus-color);
+        }
+
+        .reset-btn:hover {
+            background: var(--virus-color);
+            color: var(--bg-primary);
+            box-shadow: 0 0 40px var(--virus-color);
+        }
+
+        .network-canvas {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.3);
+            position: relative;
+            min-height: 700px;
+            overflow: hidden;
+        }
+
+        #networkCanvas {
+            width: 100%;
+            height: 700px;
+        }
+
+       .stats {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap; /* allows stacking on small screens */
+            margin-top: 2rem;
+            width: 100%;
+            max-width: 800px;
+            margin-inline: auto;
+        }
+
+        .stat-card {
+            background: var(--bg-primary, rgba(10, 15, 30, 0.8));
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.2);
+            transition: all 0.3s ease;
+            flex: 1 1 200px; /* ensures they stay equal width side-by-side */
+            min-width: 180px;
+            backdrop-filter: blur(4px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.5);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 20px var(--accent-cyan);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary, #b0bec5);
+            font-weight: 600;
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Education Section */
+        .education {
+            padding: 6rem 5%;
+            background: var(--bg-primary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .malware-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .malware-card {
+            background: var(--bg-secondary);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 2px solid;
+            box-shadow: 0 0 40px currentColor;
+            transition: all 0.4s;
+            opacity: 0;
+            transform: translateY(50px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .malware-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, currentColor 0%, transparent 70%);
+            opacity: 0.1;
+            animation: rotate 15s linear infinite;
+        }
+
+        .malware-card.visible {
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .malware-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 0 60px currentColor;
+        }
+
+        .malware-card.virus { border-color: var(--virus-color); color: var(--virus-color); }
+        .malware-card.worm { border-color: var(--worm-color); color: var(--worm-color); }
+        .malware-card.trojan { border-color: var(--trojan-color); color: var(--trojan-color); }
+
+        .malware-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 900;
+            color: currentColor;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .malware-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            background: currentColor;
+            box-shadow: 0 0 30px currentColor;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .malware-card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .malware-card ul {
+            padding-left: 1.5rem;
+        }
+
+        .malware-card li {
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+            line-height: 1.6;
+        }
+
+        /* Reports Section */
+        .reports {
+            padding: 6rem 5%;
+            background: var(--bg-primary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .report-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            padding: 3rem;
+            border-radius: 25px;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.3);
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .report-stat-card {
+            background: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .report-stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.5);
+        }
+
+        .report-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .report-stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-magenta);
+            text-shadow: 0 0 20px var(--accent-magenta);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #reportChart {
+            max-width: 100%;
+            max-height: 300px;
+        }
+
+        .malware-breakdown {
+            background: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            border: 2px solid rgba(0, 245, 255, 0.3);
+        }
+
+        .breakdown-items {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .breakdown-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            border: 2px solid;
+            transition: all 0.3s;
+        }
+
+        .breakdown-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px currentColor;
+        }
+
+        .virus-breakdown { border-color: var(--virus-color); }
+        .worm-breakdown { border-color: var(--worm-color); }
+        .trojan-breakdown { border-color: var(--trojan-color); }
+
+        .breakdown-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .breakdown-item span {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .breakdown-item strong {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-primary);
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .download-btn {
+            padding: 1.3rem 2.5rem;
+            border: 2px solid;
+            border-radius: 50px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.4s;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.2;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .download-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .pdf-btn {
+            color: var(--virus-color);
+            border-color: var(--virus-color);
+        }
+
+        .pdf-btn:hover {
+            box-shadow: 0 0 40px var(--virus-color);
+            transform: translateY(-5px);
+        }
+
+        .csv-btn {
+            color: var(--success);
+            border-color: var(--success);
+        }
+
+        .csv-btn:hover {
+            box-shadow: 0 0 40px var(--success);
+            transform: translateY(-5px);
+        }
+
+        .json-btn {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        .json-btn:hover {
+            box-shadow: 0 0 40px var(--accent-cyan);
+            transform: translateY(-5px);
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 6rem 5%;
+            background: var(--bg-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1600px;
+            margin: 3rem auto;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 35px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            box-shadow: 0 0 20px var(--accent-cyan);
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(50px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .step.visible {
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .step:nth-child(2) { animation-delay: 0.2s; }
+        .step:nth-child(3) { animation-delay: 0.4s; }
+        .step:nth-child(4) { animation-delay: 0.6s; }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            color: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 0 40px var(--accent-cyan);
+            border: 4px solid var(--bg-secondary);
+            transition: all 0.3s;
+        }
+
+        .step:hover .step-number {
+            transform: scale(1.2) rotate(360deg);
+            box-shadow: 0 0 60px var(--accent-cyan);
+        }
+
+        .step h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+        }
+
+        .step p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 4rem 5%;
+            border-top: 2px solid var(--accent-cyan);
+            box-shadow: 0 -10px 40px rgba(0, 245, 255, 0.2);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .disclaimer {
+            background: rgba(0, 245, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.2);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 20px var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 1200px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-visual {
+                margin-top: 3rem;
+                width: 400px;
+                height: 400px;
+            }
+            
+            .steps {
+                flex-direction: column;
+            }
+            
+            .steps::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+
+    <header id="header">
+        <div class="logo">
+            <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            MALWARE SIM
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home">HOME</a></li>
+                <li><a href="#simulation">SIMULATION</a></li>
+                <li><a href="#learn">LEARN</a></li>
+                <li><a href="#contact">CONTACT</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" onclick="toggleTheme()">LIGHT MODE</button>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>MALWARE SIM</h1>
+            <p>Experience the future of cybersecurity education. Simulate Viruses, Worms, and Trojans in a controlled environment with stunning real-time visualizations.</p>
+            <button class="cta-button" onclick="document.getElementById('simulation').scrollIntoView({behavior: 'smooth'})">
+                START SIMULATION
+            </button>
+        </div>
+        <div class="hero-visual">
+            <canvas id="heroCanvas" width="600" height="600"></canvas>
+        </div>
+    </section>
+
+    <section class="simulation" id="simulation">
+        <h2 class="section-title">NETWORK SIMULATION</h2>
+        <p class="section-subtitle">Configure your network and watch malware spread in real-time</p>
+        <div class="sim-container">
+            <div class="controls">
+                <div class="control-group">
+                    <label>🦠 MALWARE TYPE</label>
+                    <div class="malware-select">
+                        <div class="malware-option" data-type="virus" onclick="toggleMalware('virus')">
+                            <div class="color-indicator virus-color"></div>
+                            <strong>VIRUS</strong>
+                        </div>
+                        <div class="malware-option" data-type="worm" onclick="toggleMalware('worm')">
+                            <div class="color-indicator worm-color"></div>
+                            <strong>WORM</strong>
+                        </div>
+                        <div class="malware-option" data-type="trojan" onclick="toggleMalware('trojan')">
+                            <div class="color-indicator trojan-color"></div>
+                            <strong>TROJAN</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>⚡ INFECTION SPEED</label>
+                    <input type="range" min="10" max="90" value="50" id="infectionRate" oninput="updateSlider('infection', this.value)">
+                    <div class="slider-value" id="infectionValue">50%</div>
+                </div>
+
+                <div class="control-group">
+                    <label>🌐 NETWORK SIZE</label>
+                    <input type="range" min="10" max="50" value="25" id="networkSize" oninput="updateSlider('network', this.value)">
+                    <div class="slider-value" id="networkValue">25 NODES</div>
+                </div>
+
+                <div class="sim-buttons">
+                    <button class="sim-button start-btn" onclick="startSimulation()">▶ START</button>
+                    <button class="sim-button pause-btn" onclick="pauseSimulation()">⏸ PAUSE</button>
+                    <button class="sim-button reset-btn" onclick="resetSimulation()">⟲ RESET</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="healthyNodes">25</div>
+                        <div class="stat-label">HEALTHY</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="infectedNodes">0</div>
+                        <div class="stat-label">INFECTED</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTime">0s</div>
+                        <div class="stat-label">TIME</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="network-canvas">
+                <canvas id="networkCanvas"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section class="education" id="learn">
+        <h2 class="section-title">MALWARE TYPES</h2>
+        <p class="section-subtitle">Understanding different types of malware behavior</p>
+        <div class="malware-cards">
+            <div class="malware-card virus">
+                <h3>
+                    <div class="malware-icon">🦠</div>
+                    VIRUS
+                </h3>
+                <p>A virus attaches itself to files and spreads when those files are executed or shared. It requires user action to propagate through the system.</p>
+                <ul>
+                    <li>Spreads via file execution</li>
+                    <li>Replicates locally on infected systems</li>
+                    <li>Can corrupt or delete files</li>
+                    <li>Requires host file to spread</li>
+                    <li>Self-replicating behavior</li>
+                </ul>
+            </div>
+
+            <div class="malware-card worm">
+                <h3>
+                    <div class="malware-icon">🐛</div>
+                    WORM
+                </h3>
+                <p>A worm is self-replicating malware that spreads across networks without user intervention. It exploits vulnerabilities automatically and spreads rapidly.</p>
+                <ul>
+                    <li>Spreads automatically via network</li>
+                    <li>No user action required</li>
+                    <li>Can consume bandwidth rapidly</li>
+                    <li>Exploits security vulnerabilities</li>
+                    <li>Independent propagation</li>
+                </ul>
+            </div>
+
+            <div class="malware-card trojan">
+                <h3>
+                    <div class="malware-icon">🐴</div>
+                    TROJAN
+                </h3>
+                <p>A Trojan disguises itself as legitimate software but performs malicious actions once activated. It doesn't self-replicate but can be devastating.</p>
+                <ul>
+                    <li>Disguised as legitimate software</li>
+                    <li>Activates after trigger event</li>
+                    <li>Creates backdoors for attackers</li>
+                    <li>Steals sensitive information</li>
+                    <li>No self-replication</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <h2 class="section-title">HOW IT WORKS</h2>
+        <p class="section-subtitle">Four simple steps to simulate malware behavior</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>SELECT</h3>
+                <p>Choose the malware type you want to simulate from Virus, Worm, or Trojan</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>CONFIGURE</h3>
+                <p>Adjust infection rate and network size parameters to customize the simulation</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>SIMULATE</h3>
+                <p>Watch the malware spread through the network in stunning real-time animation</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>ANALYZE</h3>
+                <p>Review infection patterns and statistics to understand malware behavior</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="reports" id="reports">
+        <h2 class="section-title">SIMULATION REPORTS</h2>
+        <p class="section-subtitle">Analyze your simulation results and download detailed reports</p>
+        <div class="report-container">
+            <h3 style="font-family: 'Orbitron', sans-serif; color: var(--accent-cyan); margin-bottom: 2rem;">INFECTION ANALYSIS</h3>
+            
+            <div class="report-stats">
+                <div class="report-stat-card">
+                    <div class="report-icon">🦠</div>
+                    <div class="report-stat-value" id="reportInfected">0</div>
+                    <div class="report-stat-label">Total Infected</div>
+                </div>
+                <div class="report-stat-card">
+                    <div class="report-icon">⚡</div>
+                    <div class="report-stat-value" id="reportSpeed">0%</div>
+                    <div class="report-stat-label">Infection Rate</div>
+                </div>
+                <div class="report-stat-card">
+                    <div class="report-icon">⏱️</div>
+                    <div class="report-stat-value" id="reportDuration">0s</div>
+                    <div class="report-stat-label">Duration</div>
+                </div>
+                <div class="report-stat-card">
+                    <div class="report-icon">🌐</div>
+                    <div class="report-stat-value" id="reportNodes">0</div>
+                    <div class="report-stat-label">Network Size</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="reportChart"></canvas>
+            </div>
+
+            <div class="malware-breakdown">
+                <h4 style="font-family: 'Orbitron', sans-serif; color: var(--text-primary); margin-bottom: 1rem;">MALWARE BREAKDOWN</h4>
+                <div class="breakdown-items">
+                    <div class="breakdown-item virus-breakdown">
+                        <div class="breakdown-color virus-color"></div>
+                        <span>VIRUS:</span>
+                        <strong id="virusCount">0 nodes</strong>
+                    </div>
+                    <div class="breakdown-item worm-breakdown">
+                        <div class="breakdown-color worm-color"></div>
+                        <span>WORM:</span>
+                        <strong id="wormCount">0 nodes</strong>
+                    </div>
+                    <div class="breakdown-item trojan-breakdown">
+                        <div class="breakdown-color trojan-color"></div>
+                        <span>TROJAN:</span>
+                        <strong id="trojanCount">0 nodes</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="download-buttons">
+                <button class="download-btn pdf-btn" onclick="downloadPDF()">
+                    <span>📄 DOWNLOAD PDF REPORT</span>
+                </button>
+                <button class="download-btn csv-btn" onclick="downloadCSV()">
+                    <span>📊 DOWNLOAD CSV DATA</span>
+                </button>
+                <button class="download-btn json-btn" onclick="downloadJSON()">
+                    <span>💾 DOWNLOAD JSON</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="disclaimer">
+                ⚠️ <strong>EDUCATIONAL PURPOSES ONLY</strong> — This simulator is completely safe and does not execute real malware. All simulations are purely visual and educational.
+            </div>
+            <div class="footer-links">
+                <a href="#about">ABOUT</a>
+                <a href="#privacy">PRIVACY</a>
+                <a href="#contact">CONTACT</a>
+                <a href="#github">GITHUB</a>
+            </div>
+            <p>© 2025 MALWARE SIM. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let selectedMalware = [];
+        let nodes = [];
+        let edges = [];
+        let isRunning = false;
+        let animationId;
+        let startTime;
+        let elapsedTime = 0;
+        let ctx;
+        let simulationHistory = [];
+        let reportChart = null;
+
+        // Theme toggle
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = document.body.classList.contains('light-theme') ? 'DARK MODE' : 'LIGHT MODE';
+        }
+
+        // Hero canvas animation
+        const heroCanvas = document.getElementById('heroCanvas');
+        const heroCtx = heroCanvas.getContext('2d');
+        let heroNodes = [];
+
+        for (let i = 0; i < 25; i++) {
+            heroNodes.push({
+                x: Math.random() * 600,
+                y: Math.random() * 600,
+                vx: (Math.random() - 0.5) * 1,
+                vy: (Math.random() - 0.5) * 1,
+                size: Math.random() * 4 + 2
+            });
+        }
+
+        function animateHero() {
+            heroCtx.clearRect(0, 0, 600, 600);
+            
+            heroNodes.forEach(node => {
+                node.x += node.vx;
+                node.y += node.vy;
+                
+                if (node.x < 0 || node.x > 600) node.vx *= -1;
+                if (node.y < 0 || node.y > 600) node.vy *= -1;
+                
+                const isLight = document.body.classList.contains('light-theme');
+                
+                heroCtx.beginPath();
+                heroCtx.arc(node.x, node.y, node.size, 0, Math.PI * 2);
+                const gradient = heroCtx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.size * 2);
+                gradient.addColorStop(0, isLight ? '#0EA5E9' : '#00F5FF');
+                gradient.addColorStop(1, 'transparent');
+                heroCtx.fillStyle = gradient;
+                heroCtx.fill();
+            });
+
+            heroNodes.forEach((n1, i) => {
+                heroNodes.slice(i + 1).forEach(n2 => {
+                    const dist = Math.hypot(n1.x - n2.x, n1.y - n2.y);
+                    if (dist < 150) {
+                        heroCtx.beginPath();
+                        heroCtx.moveTo(n1.x, n1.y);
+                        heroCtx.lineTo(n2.x, n2.y);
+                        const isLight = document.body.classList.contains('light-theme');
+                        heroCtx.strokeStyle = isLight ? `rgba(14, 165, 233, ${1 - dist / 150})` : `rgba(0, 245, 255, ${1 - dist / 150})`;
+                        heroCtx.lineWidth = 2;
+                        heroCtx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateHero);
+        }
+
+        animateHero();
+
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('.malware-card, .step').forEach(el => observer.observe(el));
+
+        // Malware selection
+        function toggleMalware(type) {
+            const option = document.querySelector(`[data-type="${type}"]`);
+            option.classList.toggle('selected');
+            
+            if (selectedMalware.includes(type)) {
+                selectedMalware = selectedMalware.filter(m => m !== type);
+            } else {
+                selectedMalware.push(type);
+            }
+        }
+
+        // Slider updates
+        function updateSlider(type, value) {
+            if (type === 'infection') {
+                document.getElementById('infectionValue').textContent = value + '%';
+            } else {
+                document.getElementById('networkValue').textContent = value + ' NODES';
+            }
+        }
+
+        // Initialize network
+        function initNetwork() {
+            const canvas = document.getElementById('networkCanvas');
+            ctx = canvas.getContext('2d');
+            const size = parseInt(document.getElementById('networkSize').value);
+            nodes = [];
+            edges = [];
+
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 100;
+
+            for (let i = 0; i < size; i++) {
+                nodes.push({
+                    id: i,
+                    x: Math.random() * (width - padding * 2) + padding,
+                    y: Math.random() * (height - padding * 2) + padding,
+                    infected: false,
+                    malware: null,
+                    pulseSize: 0
+                });
+            }
+
+            nodes.forEach((n1, i) => {
+                nodes.slice(i + 1).forEach(n2 => {
+                    const dist = Math.hypot(n1.x - n2.x, n1.y - n2.y);
+                    if (Math.random() < 0.25 || dist < 150) {
+                        edges.push({ from: n1.id, to: n2.id, animated: false });
+                    }
+                });
+            });
+
+            drawNetwork();
+        }
+
+        // Draw network
+        function drawNetwork() {
+            if (!ctx) return;
+            
+            ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+            const isLight = document.body.classList.contains('light-theme');
+
+            edges.forEach(edge => {
+                const from = nodes[edge.from];
+                const to = nodes[edge.to];
+                
+                ctx.beginPath();
+                ctx.moveTo(from.x, from.y);
+                ctx.lineTo(to.x, to.y);
+                
+                if (edge.animated) {
+                    ctx.strokeStyle = isLight ? '#0EA5E9' : '#00F5FF';
+                    ctx.lineWidth = 3;
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = isLight ? '#0EA5E9' : '#00F5FF';
+                } else {
+                    ctx.strokeStyle = isLight ? 'rgba(14, 165, 233, 0.2)' : 'rgba(0, 245, 255, 0.2)';
+                    ctx.lineWidth = 2;
+                    ctx.shadowBlur = 0;
+                }
+                
+                ctx.stroke();
+            });
+
+            nodes.forEach(node => {
+                ctx.save();
+                
+                if (node.infected && node.pulseSize > 0) {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 20 + node.pulseSize, 0, Math.PI * 2);
+                    let color;
+                    if (node.malware === 'virus') color = isLight ? '#EF4444' : '#FF006E';
+                    else if (node.malware === 'worm') color = isLight ? '#F59E0B' : '#FB5607';
+                    else color = isLight ? '#3B82F6' : '#00F5FF';
+                    
+                    const gradient = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, 20 + node.pulseSize);
+                    gradient.addColorStop(0, color);
+                    gradient.addColorStop(1, 'transparent');
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                }
+                
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, 18, 0, Math.PI * 2);
+                
+                if (node.infected) {
+                    if (node.malware === 'virus') {
+                        ctx.fillStyle = isLight ? '#EF4444' : '#FF006E';
+                        ctx.shadowColor = isLight ? '#EF4444' : '#FF006E';
+                    } else if (node.malware === 'worm') {
+                        ctx.fillStyle = isLight ? '#F59E0B' : '#FB5607';
+                        ctx.shadowColor = isLight ? '#F59E0B' : '#FB5607';
+                    } else {
+                        ctx.fillStyle = isLight ? '#3B82F6' : '#00F5FF';
+                        ctx.shadowColor = isLight ? '#3B82F6' : '#00F5FF';
+                    }
+                    ctx.shadowBlur = 30;
+                } else {
+                    ctx.fillStyle = isLight ? '#10B981' : '#06FFA5';
+                    ctx.shadowColor = isLight ? '#10B981' : '#06FFA5';
+                    ctx.shadowBlur = 15;
+                }
+                
+                ctx.fill();
+                ctx.strokeStyle = isLight ? '#FFFFFF' : '#0A0E27';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                ctx.restore();
+            });
+
+            updateStats();
+        }
+
+        // Update stats
+        function updateStats() {
+            const infected = nodes.filter(n => n.infected).length;
+            const healthy = nodes.length - infected;
+            document.getElementById('healthyNodes').textContent = healthy;
+            document.getElementById('infectedNodes').textContent = infected;
+            document.getElementById('totalTime').textContent = Math.floor(elapsedTime / 1000) + 's';
+        }
+
+        // Start simulation
+        function startSimulation() {
+            if (selectedMalware.length === 0) {
+                alert('⚠️ Please select at least one malware type!');
+                return;
+            }
+
+            initNetwork();
+            isRunning = true;
+            startTime = Date.now();
+            elapsedTime = 0;
+            
+            const randomNode = nodes[Math.floor(Math.random() * nodes.length)];
+            randomNode.infected = true;
+            randomNode.malware = selectedMalware[Math.floor(Math.random() * selectedMalware.length)];
+            randomNode.pulseSize = 20;
+            
+            animate();
+        }
+
+        // Animation loop
+        function animate() {
+            if (!isRunning) return;
+
+            const infectionRate = parseInt(document.getElementById('infectionRate').value) / 100;
+            elapsedTime = Date.now() - startTime;
+            
+            const infectedCount = nodes.filter(n => n.infected).length;
+            simulationHistory.push({
+                time: Math.floor(elapsedTime / 1000),
+                infected: infectedCount
+            });
+            
+            nodes.forEach(node => {
+                if (node.pulseSize > 0) {
+                    node.pulseSize -= 1;
+                }
+                
+                if (node.infected) {
+                    edges.forEach(edge => {
+                        if (edge.from === node.id || edge.to === node.id) {
+                            const targetId = edge.from === node.id ? edge.to : edge.from;
+                            const target = nodes[targetId];
+                            
+                            if (!target.infected && Math.random() < infectionRate * 0.02) {
+                                target.infected = true;
+                                target.malware = node.malware;
+                                target.pulseSize = 20;
+                                edge.animated = true;
+                                
+                                setTimeout(() => {
+                                    edge.animated = false;
+                                }, 500);
+                            }
+                        }
+                    });
+                }
+            });
+
+            drawNetwork();
+
+            if (nodes.filter(n => n.infected).length < nodes.length) {
+                animationId = requestAnimationFrame(animate);
+            } else {
+                isRunning = false;
+                updateReportData();
+                alert('🎯 Simulation Complete! All nodes infected. Check the reports section below!');
+            }
+        }
+
+        // Update report data
+        function updateReportData() {
+            const infected = nodes.filter(n => n.infected).length;
+            const virusCount = nodes.filter(n => n.malware === 'virus').length;
+            const wormCount = nodes.filter(n => n.malware === 'worm').length;
+            const trojanCount = nodes.filter(n => n.malware === 'trojan').length;
+            const infectionRate = document.getElementById('infectionRate').value;
+            const duration = Math.floor(elapsedTime / 1000);
+
+            document.getElementById('reportInfected').textContent = infected;
+            document.getElementById('reportSpeed').textContent = infectionRate + '%';
+            document.getElementById('reportDuration').textContent = duration + 's';
+            document.getElementById('reportNodes').textContent = nodes.length;
+            document.getElementById('virusCount').textContent = virusCount + ' nodes';
+            document.getElementById('wormCount').textContent = wormCount + ' nodes';
+            document.getElementById('trojanCount').textContent = trojanCount + ' nodes';
+
+            drawReportChart();
+        }
+
+        // Draw report chart
+        function drawReportChart() {
+            const canvas = document.getElementById('reportChart');
+            const chartCtx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+
+            const isLight = document.body.classList.contains('light-theme');
+            const data = simulationHistory.slice(-20);
+            
+            if (data.length === 0) return;
+
+            const maxInfected = Math.max(...data.map(d => d.infected));
+            const padding = 40;
+            const width = canvas.width - padding * 2;
+            const height = canvas.height - padding * 2;
+
+            chartCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+            chartCtx.strokeStyle = isLight ? '#94A3B8' : '#475569';
+            chartCtx.lineWidth = 2;
+            chartCtx.beginPath();
+            chartCtx.moveTo(padding, padding);
+            chartCtx.lineTo(padding, canvas.height - padding);
+            chartCtx.lineTo(canvas.width - padding, canvas.height - padding);
+            chartCtx.stroke();
+
+            chartCtx.fillStyle = isLight ? '#475569' : '#94A3B8';
+            chartCtx.font = '12px Orbitron';
+            chartCtx.textAlign = 'center';
+            chartCtx.fillText('Time (seconds)', canvas.width / 2, canvas.height - 10);
+            
+            chartCtx.save();
+            chartCtx.translate(15, canvas.height / 2);
+            chartCtx.rotate(-Math.PI / 2);
+            chartCtx.fillText('Infected Nodes', 0, 0);
+            chartCtx.restore();
+
+            const gradient = chartCtx.createLinearGradient(0, padding, 0, canvas.height - padding);
+            gradient.addColorStop(0, isLight ? '#EF4444' : '#FF006E');
+            gradient.addColorStop(1, isLight ? '#3B82F6' : '#00F5FF');
+
+            chartCtx.beginPath();
+            data.forEach((point, i) => {
+                const x = padding + (i / (data.length - 1)) * width;
+                const y = canvas.height - padding - (point.infected / maxInfected) * height;
+                
+                if (i === 0) {
+                    chartCtx.moveTo(x, y);
+                } else {
+                    chartCtx.lineTo(x, y);
+                }
+            });
+
+            chartCtx.strokeStyle = gradient;
+            chartCtx.lineWidth = 4;
+            chartCtx.stroke();
+
+            chartCtx.lineTo(canvas.width - padding, canvas.height - padding);
+            chartCtx.lineTo(padding, canvas.height - padding);
+            chartCtx.closePath();
+
+            const fillGradient = chartCtx.createLinearGradient(0, padding, 0, canvas.height - padding);
+            fillGradient.addColorStop(0, isLight ? 'rgba(239, 68, 68, 0.3)' : 'rgba(255, 0, 110, 0.3)');
+            fillGradient.addColorStop(1, isLight ? 'rgba(59, 130, 246, 0.1)' : 'rgba(0, 245, 255, 0.1)');
+            chartCtx.fillStyle = fillGradient;
+            chartCtx.fill();
+
+            data.forEach((point, i) => {
+                const x = padding + (i / (data.length - 1)) * width;
+                const y = canvas.height - padding - (point.infected / maxInfected) * height;
+                
+                chartCtx.beginPath();
+                chartCtx.arc(x, y, 5, 0, Math.PI * 2);
+                chartCtx.fillStyle = isLight ? '#EF4444' : '#FF006E';
+                chartCtx.fill();
+                chartCtx.strokeStyle = isLight ? '#FFFFFF' : '#0A0E27';
+                chartCtx.lineWidth = 2;
+                chartCtx.stroke();
+            });
+        }
+
+        // Download PDF Report
+        function downloadPDF() {
+            if (nodes.length === 0 || nodes.filter(n => n.infected).length === 0) {
+                alert('⚠️ Please run a simulation first!');
+                return;
+            }
+
+            const reportData = generateReportText();
+            const blob = new Blob([reportData], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `malware-simulation-report-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('📄 Report downloaded successfully!');
+        }
+
+        // Download CSV Data
+        function downloadCSV() {
+            if (nodes.length === 0 || nodes.filter(n => n.infected).length === 0) {
+                alert('⚠️ Please run a simulation first!');
+                return;
+            }
+
+            let csv = 'Node ID,Status,Malware Type,X Position,Y Position\n';
+            nodes.forEach(node => {
+                csv += `${node.id},${node.infected ? 'Infected' : 'Healthy'},${node.malware || 'None'},${Math.round(node.x)},${Math.round(node.y)}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `malware-simulation-data-${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('📊 CSV data downloaded successfully!');
+        }
+
+        // Download JSON
+        function downloadJSON() {
+            if (nodes.length === 0 || nodes.filter(n => n.infected).length === 0) {
+                alert('⚠️ Please run a simulation first!');
+                return;
+            }
+
+            const jsonData = {
+                simulation: {
+                    timestamp: new Date().toISOString(),
+                    parameters: {
+                        networkSize: nodes.length,
+                        infectionRate: document.getElementById('infectionRate').value + '%',
+                        duration: Math.floor(elapsedTime / 1000) + 's',
+                        selectedMalware: selectedMalware
+                    },
+                    results: {
+                        totalInfected: nodes.filter(n => n.infected).length,
+                        virusCount: nodes.filter(n => n.malware === 'virus').length,
+                        wormCount: nodes.filter(n => n.malware === 'worm').length,
+                        trojanCount: nodes.filter(n => n.malware === 'trojan').length
+                    },
+                    nodes: nodes.map(n => ({
+                        id: n.id,
+                        infected: n.infected,
+                        malware: n.malware,
+                        position: { x: Math.round(n.x), y: Math.round(n.y) }
+                    })),
+                    history: simulationHistory
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `malware-simulation-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('💾 JSON file downloaded successfully!');
+        }
+
+        // Generate report text
+        function generateReportText() {
+            const infected = nodes.filter(n => n.infected).length;
+            const virusCount = nodes.filter(n => n.malware === 'virus').length;
+            const wormCount = nodes.filter(n => n.malware === 'worm').length;
+            const trojanCount = nodes.filter(n => n.malware === 'trojan').length;
+
+            return `
+═══════════════════════════════════════════════════════════
+    MALWARE SIMULATION REPORT
+═══════════════════════════════════════════════════════════
+
+Generated: ${new Date().toLocaleString()}
+
+SIMULATION PARAMETERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Network Size:      ${nodes.length} nodes
+Infection Rate:    ${document.getElementById('infectionRate').value}%
+Duration:          ${Math.floor(elapsedTime / 1000)} seconds
+Selected Malware:  ${selectedMalware.join(', ').toUpperCase()}
+
+INFECTION RESULTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Total Infected:    ${infected} / ${nodes.length} nodes
+Infection Rate:    ${((infected / nodes.length) * 100).toFixed(1)}%
+
+MALWARE BREAKDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+VIRUS:    ${virusCount} nodes (${((virusCount / infected) * 100).toFixed(1)}%)
+WORM:     ${wormCount} nodes (${((wormCount / infected) * 100).toFixed(1)}%)
+TROJAN:   ${trojanCount} nodes (${((trojanCount / infected) * 100).toFixed(1)}%)
+
+NETWORK TOPOLOGY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Total Connections: ${edges.length}
+Avg Connections:   ${(edges.length * 2 / nodes.length).toFixed(1)} per node
+
+ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${infected === nodes.length ? '✓ Complete network infection achieved' : '✗ Partial network infection'}
+${virusCount > 0 ? `✓ Virus spread detected (${virusCount} nodes affected)` : '○ No virus activity'}
+${wormCount > 0 ? `✓ Worm propagation observed (${wormCount} nodes affected)` : '○ No worm activity'}
+${trojanCount > 0 ? `✓ Trojan infiltration confirmed (${trojanCount} nodes affected)` : '○ No trojan activity'}
+
+═══════════════════════════════════════════════════════════
+    END OF REPORT
+═══════════════════════════════════════════════════════════
+
+⚠️  DISCLAIMER: This is a simulated educational report.
+    No real malware was executed during this simulation.
+`;
+        }
+
+        // Pause simulation
+        function pauseSimulation() {
+            isRunning = !isRunning;
+            const btn = document.querySelector('.pause-btn');
+            
+            if (isRunning) {
+                btn.textContent = '⏸ PAUSE';
+                startTime = Date.now() - elapsedTime;
+                animate();
+            } else {
+                btn.textContent = '▶ RESUME';
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        // Reset simulation
+        function resetSimulation() {
+            isRunning = false;
+            cancelAnimationFrame(animationId);
+            elapsedTime = 0;
+            nodes = [];
+            edges = [];
+            
+            const canvas = document.getElementById('networkCanvas');
+            if (canvas && ctx) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            document.getElementById('healthyNodes').textContent = document.getElementById('networkSize').value;
+            document.getElementById('infectedNodes').textContent = '0';
+            document.getElementById('totalTime').textContent = '0s';
+            
+            const pauseBtn = document.querySelector('.pause-btn');
+            pauseBtn.textContent = '⏸ PAUSE';
+        }
+
+        // Initialize network canvas on page load
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('networkCanvas');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            ctx = canvas.getContext('2d');
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (nodes.length > 0 && !isRunning) {
+                const canvas = document.getElementById('networkCanvas');
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+                drawNetwork();
+            }
+        });
+    </script>
+</body>
+</html>
